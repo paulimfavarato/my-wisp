@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">my-wisp</string>
+
+    <string name="service_summary">Botão flutuante de ditado</string>
+    <string name="service_description">Mostra um botão flutuante para ditar. O áudio é enviado ao seu computador, transcrito lá e o texto é escrito no campo em foco. O serviço só lê a tela para saber se o teclado está aberto e onde escrever.</string>
+
+    <string name="bubble_dictate">Ditar</string>
+    <string name="bubble_cancel">Cancelar ditado</string>
+    <string name="bubble_confirm">Confirmar ditado</string>
+
+    <string name="setup_intro">Toque no botão flutuante para ditar e confirme no ✓, ou segure o botão para falar e solte para enviar.</string>
+    <string name="setup_section_permissions">Permissões</string>
+    <string name="setup_microphone">Microfone</string>
+    <string name="setup_accessibility">Serviço de acessibilidade</string>
+    <string name="setup_granted">Permitido</string>
+    <string name="setup_not_granted">Não permitido</string>
+    <string name="setup_enabled">Ativo</string>
+    <string name="setup_disabled">Desativado</string>
+    <string name="setup_allow">Permitir</string>
+    <string name="setup_open_settings">Abrir ajustes</string>
+    <string name="setup_section_server">Servidor</string>
+    <string name="setup_server_url">Endereço do servidor</string>
+    <string name="setup_server_url_hint">https://meu-pc.tailnet.ts.net:8477</string>
+    <string name="setup_token">Token (opcional)</string>
+    <string name="setup_test">Testar conexão</string>
+    <string name="setup_testing">Testando…</string>
+    <string name="setup_test_ok">Conectado (%1$s)</string>
+    <string name="setup_test_failed">Sem conexão: %1$s</string>
+    <string name="setup_section_bubble">Botão flutuante</string>
+    <string name="setup_always_show">Mostrar sempre</string>
+    <string name="setup_always_show_summary">Desligado, o botão só aparece enquanto o teclado está aberto.</string>
+    <string name="setup_section_try">Experimente</string>
+    <string name="setup_try_hint">Toque aqui e dite algo</string>
+
+    <string name="nothing_recognised">Nenhuma fala reconhecida</string>
+    <string name="copied_instead">Texto copiado. Cole no campo desejado.</string>
+    <string name="error_no_microphone_permission">Permita o uso do microfone para ditar</string>
+    <string name="error_no_server">Informe o endereço do servidor</string>
+    <string name="error_microphone">Não foi possível usar o microfone</string>
+    <string name="error_silent_microphone">o microfone não captou áudio</string>
+    <string name="error_server_unreachable">Servidor inacessível. O Tailscale está ligado?</string>
+    <string name="error_transcription">Falha no ditado: %1$s</string>
+</resources>

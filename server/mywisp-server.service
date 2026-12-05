@@ -1,0 +1,16 @@
+[Unit]
+Description=my-wisp dictation server (transcribes phone audio with VoxType)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 %h/Work/my-wisp/server/mywisp_server.py
+Environment=MYWISP_HOST=127.0.0.1
+Environment=MYWISP_PORT=8477
+Environment=PYTHONUNBUFFERED=1
+# Optional settings (for example MYWISP_TOKEN=...) go in this file, one VAR=value per line.
+EnvironmentFile=-%h/.config/mywisp/server.env
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
