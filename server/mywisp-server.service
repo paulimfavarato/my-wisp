@@ -7,10 +7,12 @@ ExecStart=/usr/bin/python3 %h/Work/my-wisp/server/mywisp_server.py
 Environment=MYWISP_HOST=127.0.0.1
 Environment=MYWISP_PORT=8477
 Environment=PYTHONUNBUFFERED=1
-# Optional settings (for example MYWISP_TOKEN=...) go in this file, one VAR=value per line.
+# MYWISP_TOKEN and other settings live in this file, one VAR=value per line.
 EnvironmentFile=-%h/.config/mywisp/server.env
 Restart=on-failure
 RestartSec=3
+# Exit 78 means the configuration is wrong (no token); restarting would not fix it.
+RestartPreventExitStatus=78
 
 [Install]
 WantedBy=default.target

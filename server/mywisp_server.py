@@ -9,7 +9,8 @@ Standard library only. Configuration comes from environment variables:
 
   MYWISP_HOST      address to bind (default 127.0.0.1; expose it with `tailscale serve`)
   MYWISP_PORT      port to bind (default 8477)
-  MYWISP_TOKEN     optional shared secret; when set, requests need `Authorization: Bearer <token>`
+  MYWISP_TOKEN     shared secret; requests need `Authorization: Bearer <token>`
+  MYWISP_ALLOW_NO_TOKEN=1   run without a token (anyone who can reach the port can use it)
   MYWISP_VOXTYPE   voxtype binary (default: voxtype)
   MYWISP_ENGINE    optional engine override passed to `voxtype transcribe --engine`
   MYWISP_MAX_MB    largest accepted upload in MB (default 32)
@@ -34,6 +35,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HOST = os.environ.get("MYWISP_HOST", "127.0.0.1")
 PORT = int(os.environ.get("MYWISP_PORT", "8477"))
 TOKEN = os.environ.get("MYWISP_TOKEN", "")
+ALLOW_NO_TOKEN = os.environ.get("MYWISP_ALLOW_NO_TOKEN", "") == "1"
 VOXTYPE = os.environ.get("MYWISP_VOXTYPE", "voxtype")
 ENGINE = os.environ.get("MYWISP_ENGINE", "")
 MAX_BYTES = int(float(os.environ.get("MYWISP_MAX_MB", "32")) * 1024 * 1024)
@@ -41,6 +43,7 @@ MAX_BYTES = int(float(os.environ.get("MYWISP_MAX_MB", "32")) * 1024 * 1024)
 TRANSCRIBE_TIMEOUT_SECS = 180
 CONVERT_TIMEOUT_SECS = 60
 TARGET_RATE = 16000
+EXIT_CONFIG = 78  # sysexits EX_CONFIG; the systemd unit does not restart on it
 
 log = logging.getLogger("mywisp")
 
@@ -70,8 +73,21 @@ def wav_duration_if_ready(path: str) -> float | None:
         return None
 
 
+def looks_like_wav(path: str) -> bool:
+    with open(path, "rb") as handle:
+        header = handle.read(12)
+    return header[:4] == b"RIFF" and header[8:12] == b"WAVE"
+
+
 def convert_to_wav(src: str, dst: str) -> None:
-    """Convert any audio ffmpeg understands into the WAV shape VoxType expects."""
+    """Resample a WAV upload into the shape VoxType expects (16 kHz mono 16-bit).
+
+    Uploads are untrusted, so ffmpeg never gets to guess what they are: left to auto-detect, it
+    would treat a playlist as input and follow the files or URLs listed in it. Only WAV is
+    accepted, the WAV demuxer is forced, and ffmpeg may open nothing but local files.
+    """
+    if not looks_like_wav(src):
+        raise TranscriptionError(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "audio must be WAV")
     if shutil.which("ffmpeg") is None:
         raise TranscriptionError(
             HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
@@ -79,7 +95,8 @@ def convert_to_wav(src: str, dst: str) -> None:
         )
     command = [
         "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
-        "-i", src, "-ar", str(TARGET_RATE), "-ac", "1", "-c:a", "pcm_s16le", dst,
+        "-protocol_whitelist", "file", "-f", "wav", "-i", src,
+        "-vn", "-ar", str(TARGET_RATE), "-ac", "1", "-c:a", "pcm_s16le", "-f", "wav", dst,
     ]
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=CONVERT_TIMEOUT_SECS)
@@ -183,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _authorized(self) -> bool:
         if not TOKEN:
-            return True
+            return ALLOW_NO_TOKEN
         header = self.headers.get("Authorization", "")
         scheme, _, value = header.partition(" ")
         return scheme.lower() == "bearer" and hmac.compare_digest(value.strip(), TOKEN)
@@ -238,6 +255,9 @@ def main() -> int:
     if shutil.which(VOXTYPE) is None:
         log.error("voxtype binary not found: %s", VOXTYPE)
         return 1
+    if not TOKEN and not ALLOW_NO_TOKEN:
+        log.error("MYWISP_TOKEN is not set; set it, or MYWISP_ALLOW_NO_TOKEN=1 to run without one")
+        return EXIT_CONFIG
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     server.daemon_threads = True
     log.info("listening on http://%s:%d (%s, token %s)", HOST, PORT, voxtype_version(), "on" if TOKEN else "off")

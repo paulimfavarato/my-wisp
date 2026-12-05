@@ -25,17 +25,20 @@ motor e o modelo são os que estiverem configurados no VoxType.
 
 ```sh
 ./server/install.sh    # serviço systemd de usuário + `tailscale serve` na porta 8477 (só tailnet)
+                       # na primeira vez gera um token e mostra endereço e token para pôr no app
 journalctl --user -u mywisp-server -f
 ```
 
 | Rota | Descrição |
 | --- | --- |
 | `GET /health` | `{"ok": true, "voxtype": "..."}` |
-| `POST /transcribe` | corpo = áudio (WAV 16 kHz mono; outros formatos passam pelo ffmpeg) → `{"text": "..."}` |
+| `POST /transcribe` | corpo = áudio WAV (16 kHz mono; outras taxas são convertidas pelo ffmpeg) → `{"text": "..."}` |
 
-Opções ficam em `~/.config/mywisp/server.env`, uma `VAR=valor` por linha: `MYWISP_TOKEN` (exige
-`Authorization: Bearer`), `MYWISP_ENGINE`, `MYWISP_PORT`, `MYWISP_MAX_MB`. O texto ditado nunca é
-gravado em log.
+As duas rotas exigem `Authorization: Bearer <token>`. O servidor não sobe sem `MYWISP_TOKEN`; para
+rodar sem token, de propósito, defina `MYWISP_ALLOW_NO_TOKEN=1`.
+
+Opções ficam em `~/.config/mywisp/server.env`, uma `VAR=valor` por linha: `MYWISP_TOKEN`,
+`MYWISP_ENGINE`, `MYWISP_PORT`, `MYWISP_MAX_MB`. O texto ditado nunca é gravado em log.
 
 ## App Android (`android/`)
 

@@ -22,7 +22,7 @@
     <string name="setup_section_server">Servidor</string>
     <string name="setup_server_url">Endereço do servidor</string>
     <string name="setup_server_url_hint">https://meu-pc.tailnet.ts.net:8477</string>
-    <string name="setup_token">Token (opcional)</string>
+    <string name="setup_token">Token</string>
     <string name="setup_test">Testar conexão</string>
     <string name="setup_testing">Testando…</string>
     <string name="setup_test_ok">Conectado (%1$s)</string>
